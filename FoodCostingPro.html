@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Costing Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--p:#1b4332;--pl:#2d6a4f;--pd:#0d2818;--a:#52b788;--al:#b7e4c7;--ap:#d8f3dc;--bg:#f4f4f1;--w:#fff;--t:#1a1a1a;--tm:#6b7280;--b:#e5e5e0;--bl:#f0efeb;--d:#dc2626;--ss:0 1px 3px rgba(0,0,0,.05);--sm:0 4px 16px rgba(27,67,50,.07);--sl:0 8px 32px rgba(27,67,50,.10);--r:10px;--rl:14px}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t);min-height:100vh;display:flex}
+
+/* SIDEBAR */
+.sidebar{width:240px;background:var(--pd);color:#fff;position:fixed;top:0;left:0;bottom:0;z-index:200;display:flex;flex-direction:column;transition:transform .3s}
+.sb-brand{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-logo{font-family:'Playfair Display',serif;font-size:20px;font-weight:800;display:flex;align-items:center;gap:10px}
+.sb-icon{width:34px;height:34px;background:var(--a);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sb-sub{font-size:10px;color:rgba(255,255,255,.4);margin-top:6px;letter-spacing:.5px;text-transform:uppercase}
+.sb-nav{flex:1;padding:16px 12px;overflow-y:auto}
+.sb-section{font-size:9px;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:1.2px;padding:16px 12px 8px;margin-top:4px}
+.sb-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;color:rgba(255,255,255,.6);transition:.2s;margin-bottom:2px;border:2px solid transparent}
+.sb-item:hover{color:#fff;background:rgba(255,255,255,.06)}
+.sb-item.active{background:rgba(82,183,136,.15);color:#fff;border-color:var(--a)}
+.sb-item .sb-emoji{font-size:18px;width:24px;text-align:center;flex-shrink:0}
+.sb-item .sb-label{white-space:nowrap}
+.sb-footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,.08);font-size:10px;color:rgba(255,255,255,.25)}
+
+/* MOBILE TOGGLE */
+.sb-toggle{display:none;position:fixed;top:12px;left:12px;z-index:300;width:40px;height:40px;border-radius:8px;background:var(--pd);border:0;color:#fff;font-size:20px;cursor:pointer;align-items:center;justify-content:center;box-shadow:var(--sm)}
+.sb-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);z-index:150}
+
+/* MAIN AREA */
+.main{margin-left:240px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:var(--w);border-bottom:1px solid var(--b);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.tb-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--pd);display:flex;align-items:center;gap:10px}
+.tb-title .tb-icon{font-size:22px}
+.tb-right{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--tm)}
+.content{flex:1;padding:28px 32px 60px;max-width:1400px;width:100%}
+
+/* PAGES */
+.pg{display:none;animation:fi .3s ease}.pg.active{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.cd{background:var(--w);border-radius:var(--rl);padding:24px;box-shadow:var(--ss);border:1px solid var(--b);margin-bottom:24px;transition:.2s}
+.cd:hover{box-shadow:var(--sm)}
+.ct-t{font-size:13px;font-weight:700;margin-bottom:20px;color:var(--p);text-transform:uppercase;letter-spacing:.8px;padding-bottom:12px;border-bottom:2px solid var(--b);display:flex;align-items:center;gap:8px}
+.ct-t::before{content:'';width:4px;height:18px;background:var(--a);border-radius:2px}
+
+/* FORMS */
+.fg{margin-bottom:16px}
+label{display:block;font-size:11px;font-weight:700;margin-bottom:6px;color:var(--tm);text-transform:uppercase;letter-spacing:.6px}
+input,select{width:100%;padding:10px 14px;border:2px solid var(--b);border-radius:var(--r);font-size:13px;font-family:inherit;background:var(--w);transition:.2s;color:var(--t)}
+input:focus,select:focus{outline:0;border-color:var(--a);box-shadow:0 0 0 3px rgba(82,183,136,.12)}
+input::placeholder{color:#c4c4c0}
+
+/* BUTTONS */
+.btn{padding:10px 20px;border:0;border-radius:var(--r);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:.25s;letter-spacing:.3px;display:inline-flex;align-items:center;gap:6px}
+.bp{background:var(--p);color:#fff}.bp:hover{background:var(--pl);transform:translateY(-1px)}
+.ba{background:var(--a);color:var(--pd)}.ba:hover{background:#40a070;transform:translateY(-1px)}
+.bd{background:var(--d);color:#fff;padding:6px 12px;font-size:11px;border-radius:6px}.bd:hover{background:#b91c1c}
+.bs{padding:6px 12px;font-size:11px}
+.bg{background:var(--ap);color:var(--p);padding:6px 12px;font-size:11px;border-radius:6px}.bg:hover{background:var(--al)}
+.bf{width:100%;justify-content:center;padding:12px;margin-top:16px;font-size:13px}
+
+/* TABLES */
+.tw{overflow-x:auto;border-radius:var(--r);border:1px solid var(--b);margin-top:12px}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--pd);color:#fff}
+th{padding:11px 14px;text-align:left;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+td{padding:11px 14px;border-bottom:1px solid var(--bl);font-size:12.5px}
+tbody tr{transition:.15s}tbody tr:hover{background:rgba(82,183,136,.04)}tbody tr:last-child td{border-bottom:0}
+.ah thead{background:linear-gradient(135deg,var(--a),#40a070);color:var(--pd)}
+.trow{background:var(--p);color:#fff;font-weight:700}.trow td{border-bottom:0;padding:12px 14px}
+.em{text-align:center;padding:32px 16px;color:var(--tm);font-size:13px}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.ib{background:var(--ap);padding:14px 16px;border-radius:var(--r);margin:14px 0;border-left:4px solid var(--a);font-weight:600;font-size:13px;color:var(--pd)}
+
+/* STATS */
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.sc{background:var(--w);border-radius:var(--rl);padding:20px;text-align:center;border:1px solid var(--b);box-shadow:var(--ss);transition:.25s;position:relative;overflow:hidden}
+.sc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--a)}
+.sc:hover{transform:translateY(-2px);box-shadow:var(--sl)}
+.sl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--tm);margin-bottom:4px}
+.sv{font-family:'Playfair Display',serif;font-size:26px;font-weight:800;color:var(--pd)}
+.si{font-size:20px;margin-bottom:4px}
+
+/* MODAL */
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(13,40,24,.6);backdrop-filter:blur(4px);z-index:1000;align-items:center;justify-content:center}
+.modal.active{display:flex}
+.mc{background:#fff;padding:40px;border-radius:var(--rl);width:90%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.15);border-top:4px solid var(--a)}
+.mt{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:24px;color:var(--pd)}
+
+/* PROFIT */
+.pp{color:#16a34a;font-weight:700}.pn{color:#dc2626;font-weight:700}.pz{color:var(--tm);font-weight:600}
+.mpi{width:90px;padding:6px 8px;border:2px solid var(--b);border-radius:6px;font-size:12px;font-family:inherit;text-align:right;transition:.2s}
+.mpi:focus{border-color:var(--a);outline:0;box-shadow:0 0 0 2px rgba(82,183,136,.2)}
+
+/* EDIT */
+.erow{background:var(--ap)!important}
+.ei{width:100px;padding:6px 10px;border:2px solid var(--a);border-radius:6px;font-size:13px;font-family:inherit;text-align:right;font-weight:700;background:var(--w)}
+.ei:focus{outline:0;box-shadow:0 0 0 3px rgba(82,183,136,.2);border-color:var(--p)}
+.edit-banner{background:var(--ap);border:2px solid var(--a);border-radius:var(--r);padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:var(--p)}
+
+/* CHART */
+.cf{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.cf select{width:auto;min-width:200px;padding:8px 12px;font-size:12px}
+.donut-wrap{display:flex;align-items:center;justify-content:center;gap:40px;flex-wrap:wrap;padding:10px 0}
+.donut-svg{width:240px;height:240px}
+.donut-legend{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600}
+.legend-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+
+/* PRINT */
+.prh{display:none}
+@media print{
+    body{background:#fff!important;display:block!important}
+    .sidebar,.topbar,.sb-toggle,.sb-overlay,.btn,.mpi,.cf select,.no-print,.edit-banner{display:none!important}
+    .main{margin-left:0!important}
+    .content{padding:0!important;max-width:100%!important}
+    .pg{display:none!important}
+    .pg.print-active{display:block!important}
+    .cd{box-shadow:none!important;border:1px solid #ddd!important;break-inside:avoid}
+    .sc{box-shadow:none!important;border:1px solid #ddd!important}
+    .prh{display:block!important;text-align:center;padding:20px 0;border-bottom:3px solid var(--p);margin-bottom:20px}
+    .prh h1{font-family:'Playfair Display',serif;font-size:28px;color:var(--pd)}
+    .prh p{font-size:12px;color:var(--tm);margin-top:4px}
+    .prh .pr-section{font-size:16px;font-weight:700;color:var(--p);margin-top:8px}
+    .mpp{display:table-cell!important}
+    /* Hide add-new forms when printing, show only data tables */
+    .g2{display:block!important}
+    .erow{background:#f0f0f0!important}
+}
+@media screen{.mpp{display:none}}
+
+/* TOAST */
+.toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;color:#fff;box-shadow:0 4px 20px rgba(0,0,0,.15);animation:toastIn .3s ease;pointer-events:auto;max-width:360px}
+.toast.success{background:var(--p)}
+.toast.error{background:var(--d)}
+.toast.info{background:var(--a);color:var(--pd)}
+.toast.hide{animation:toastOut .3s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(40px)}}
+
+/* RESPONSIVE */
+@media(max-width:1024px){.g2,.g3{grid-template-columns:1fr}}
+@media(max-width:900px){
+    .sidebar{transform:translateX(-100%)}
+    .sidebar.open{transform:translateX(0)}
+    .sb-toggle{display:flex}
+    .sb-overlay.open{display:block}
+    .main{margin-left:0}
+    .content{padding:16px}
+    .topbar{padding:12px 16px;padding-left:60px}
+    .donut-wrap{flex-direction:column}
+}
+
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:var(--bl)}::-webkit-scrollbar-thumb{background:var(--al);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="toast-container" id="toastBox"></div>
+
+<div class="prh" id="prh"><h1 id="prBrand">Food Costing Report</h1><div class="pr-section" id="prSection"></div><p id="prDate"></p></div>
+
+<!-- MODALS -->
+<div id="setupModal" class="modal active"><div class="mc"><div class="mt">🔐 Setup Password</div><p style="font-size:13px;color:var(--tm);margin-bottom:20px">First time? Set a password to protect your data.</p><div class="fg"><label>Password</label><input type="password" id="setupPwd" placeholder="Min 4 characters" onkeypress="if(event.key==='Enter')setupPwd_()"></div><button class="btn ba bf" onclick="setupPwd_()">Set Password & Start</button></div></div>
+<div id="loginModal" class="modal"><div class="mc"><div class="mt">🔓 Welcome Back</div><p style="font-size:13px;color:var(--tm);margin-bottom:20px">Enter your password to continue.</p><div class="fg"><label>Password</label><input type="password" id="loginPwd" placeholder="Enter password" onkeypress="if(event.key==='Enter')loginPwd_()"></div><button class="btn bp bf" onclick="loginPwd_()">Login</button></div></div>
+
+<!-- MOBILE TOGGLE -->
+<button class="sb-toggle" onclick="toggleSB()">☰</button>
+<div class="sb-overlay" id="sbOverlay" onclick="toggleSB()"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+    <div class="sb-brand">
+        <div id="sbBrandName" style="font-size:14px;font-weight:700;color:var(--a);margin-bottom:4px;display:none"></div>
+        <div class="sb-logo"><div class="sb-icon">🍽️</div>Food Costing Pro</div>
+        <div class="sb-sub">Restaurant ERP</div>
+    </div>
+    <div class="sb-nav">
+        <div class="sb-section">Management</div>
+        <div class="sb-item active" onclick="go('master',this)"><span class="sb-emoji">📦</span><span class="sb-label">Master Items</span></div>
+        <div class="sb-item" onclick="go('recipe',this)"><span class="sb-emoji">👨‍🍳</span><span class="sb-label">Recipes</span></div>
+        <div class="sb-item" onclick="go('menu',this)"><span class="sb-emoji">🍕</span><span class="sb-label">Menu Items</span></div>
+        <div class="sb-section">Analytics</div>
+        <div class="sb-item" onclick="go('dashboard',this)"><span class="sb-emoji">📊</span><span class="sb-label">Dashboard</span></div>
+        <div class="sb-section">System</div>
+        <div class="sb-item" onclick="go('settings',this)"><span class="sb-emoji">⚙️</span><span class="sb-label">Settings</span></div>
+    </div>
+    <div class="sb-footer">v3.0 · Made for Restaurants</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+    <div class="topbar">
+        <div class="tb-title"><span class="tb-icon" id="tbIcon">📦</span><span id="tbLabel">Master Items</span></div>
+        <div style="display:flex;align-items:center;gap:12px">
+            <div id="tbPrint" class="no-print" style="display:flex;gap:8px"><button class="btn bp bs" onclick="printCurrent()">🖨️ Print</button><button class="btn ba bs" onclick="pdfCurrent()">📄 PDF</button></div>
+            <div class="tb-right" id="tbBrand" style="font-size:12px;color:var(--tm)"></div>
+        </div>
+    </div>
+    <div class="content">
+
+<!-- MASTER -->
+<div id="master" class="pg active">
+    <div class="cd"><div class="ct-t">Add New Item</div>
+        <div class="g3"><div class="fg"><label>Item Name</label><input type="text" id="mN" placeholder="e.g. Real Mayo"></div>
+        <div class="fg"><label>Unit</label><select id="mU" onchange="showUnitDesc()">
+            <optgroup label="⚖️ Weight — Metric">
+                <option value="kg">kg — Kilogram</option>
+                <option value="g">g — Gram</option>
+                <option value="t">t — Tonne (1000kg)</option>
+            </optgroup>
+            <optgroup label="⚖️ Weight — Imperial">
+                <option value="lb">lb — Pound (≈454g)</option>
+                <option value="oz">oz — Ounce (≈28g)</option>
+            </optgroup>
+            <optgroup label="💧 Volume — Metric">
+                <option value="ltr">ltr — Litre</option>
+                <option value="ml">ml — Millilitre</option>
+                <option value="cl">cl — Centilitre (10ml)</option>
+                <option value="dl">dl — Decilitre (100ml)</option>
+            </optgroup>
+            <optgroup label="💧 Volume — Imperial">
+                <option value="gal">gal — Gallon (≈3.78L)</option>
+                <option value="qt">qt — Quart (≈946ml)</option>
+                <option value="pt">pt — Pint (≈473ml)</option>
+                <option value="fl oz">fl oz — Fluid Ounce (≈30ml)</option>
+                <option value="cup">cup — Cup (≈237ml)</option>
+            </optgroup>
+            <optgroup label="🥄 Small Measures">
+                <option value="tbsp">tbsp — Tablespoon (15ml)</option>
+                <option value="tsp">tsp — Teaspoon (5ml)</option>
+                <option value="dash">dash — Dash (tiny liquid splash)</option>
+                <option value="pinch">pinch — Pinch (tiny dry amount)</option>
+                <option value="drop">drop — Drop (single liquid drop)</option>
+            </optgroup>
+            <optgroup label="📦 Bulk / Packaging">
+                <option value="case">case — Case/Box (bulk pack)</option>
+                <option value="pack">pack — Pack/Package (subset)</option>
+                <option value="dozen">dozen — Dozen (12 pieces)</option>
+                <option value="bag">bag — Bag (flour, sugar, veg)</option>
+                <option value="tote">tote — Tote (large liquid container)</option>
+                <option value="box">box — Box (small carton)</option>
+            </optgroup>
+            <optgroup label="🍽️ Portioning / Each">
+                <option value="piece">piece — Single Piece</option>
+                <option value="each">each — Each Item</option>
+                <option value="slice">slice — Slice (bread, cheese)</option>
+                <option value="bunch">bunch — Bunch (herbs)</option>
+                <option value="head">head — Head (lettuce, cabbage)</option>
+                <option value="portion">portion — Portion (serving size)</option>
+                <option value="set">set — Set (pre-portioned kit)</option>
+            </optgroup>
+            <optgroup label="☕ Cafe / Coffee">
+                <option value="shot">shot — Shot (espresso)</option>
+                <option value="pump">pump — Pump (syrup pump)</option>
+                <option value="sachet">sachet — Sachet (packet)</option>
+            </optgroup>
+        </select>
+        <div id="unitDesc" style="margin-top:6px;font-size:11px;color:var(--a);font-weight:600;min-height:16px"></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="fg"><label>Price</label><input type="number" id="mP" min="0" step="0.01" placeholder="0.00"></div><div class="fg"><label>Qty</label><input type="number" id="mQ" min="0.01" step="0.01" placeholder="0"></div></div></div>
+        <button class="btn ba" onclick="addMI()">➕ Add Item</button>
+    </div>
+    <div class="cd"><div class="ct-t">All Items</div><div class="tw"><table class="ah"><thead><tr><th>Item</th><th>Unit</th><th>Price</th><th>Qty</th><th>Cost/Unit</th><th style="width:120px">Action</th></tr></thead><tbody id="mTb"></tbody></table></div><div id="mEm" class="em">No items yet.</div></div>
+</div>
+
+<!-- RECIPES -->
+<div id="recipe" class="pg">
+    <div id="recipeEditBanner" class="edit-banner" style="display:none"><span>✏️ Editing: <strong id="recipeEditName"></strong></span><button class="btn bd bs" onclick="cancelRecipeEdit()">✗ Cancel</button></div>
+    <div class="g2">
+        <div class="cd"><div class="ct-t">Add Ingredients</div>
+            <div class="fg"><label>Select Item</label><select id="riSel" onchange="riUnit()"><option value="">Choose item...</option></select></div>
+            <div class="fg"><label>Qty <span id="riUL" style="color:var(--a);font-weight:700"></span></label><input type="number" id="riQ" min="0" step="0.01" placeholder="0"></div>
+            <button class="btn bp" onclick="addRI()">➕ Add to Recipe</button>
+        </div>
+        <div class="cd"><div class="ct-t">Preview & Save</div>
+            <div class="fg"><label>Recipe Name</label><input type="text" id="rN" placeholder="e.g. Sauce Mint"></div>
+            <div class="tw"><table><thead><tr><th>Item</th><th>Qty</th><th>Cost/Unit</th><th>Total</th><th style="width:40px"></th></tr></thead><tbody id="rTb"></tbody><tfoot><tr id="rTR" class="trow" style="display:none"><td>Total</td><td><span id="rTQ">0</span> <span id="rTU"></span></td><td>—</td><td id="rTC">0</td><td></td></tr></tfoot></table></div>
+            <div id="rEm" class="em" style="border:1px dashed var(--b);border-radius:8px;margin-top:12px">Add ingredients to preview</div>
+            <div class="ib" id="rBB" style="display:none"><span style="font-size:11px;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px;color:var(--tm)">Batch Cost</span><span id="rBD" style="font-size:16px">—</span></div>
+            <button class="btn ba bf" id="recipeSaveBtn" onclick="saveR()">✅ Save Recipe</button>
+        </div>
+    </div>
+    <div class="cd"><div class="ct-t">Saved Recipes</div><div class="tw"><table class="ah"><thead><tr><th>Recipe</th><th>Items</th><th>Total Cost</th><th>Batch/Unit</th><th style="width:100px">Action</th></tr></thead><tbody id="srTb"></tbody></table></div><div id="srEm" class="em">No recipes saved yet.</div></div>
+</div>
+
+<!-- MENU -->
+<div id="menu" class="pg">
+    <div id="menuEditBanner" class="edit-banner" style="display:none"><span>✏️ Editing: <strong id="menuEditName"></strong></span><button class="btn bd bs" onclick="cancelMenuEdit()">✗ Cancel</button></div>
+    <div class="g2">
+        <div class="cd"><div class="ct-t">Build Menu Item</div>
+            <div class="fg"><label>Select Recipe</label><select id="mrSel" onchange="mrUnit()"><option value="">Choose recipe...</option></select></div>
+            <div class="fg"><label>Qty <span id="mrUL" style="color:var(--a);font-weight:700"></span></label><input type="number" id="mrQ" min="0" step="0.01" placeholder="0"></div>
+            <button class="btn bp" onclick="addMR()">➕ Add Item in Menu</button>
+        </div>
+        <div class="cd"><div class="ct-t">Preview & Finalize</div>
+            <div class="fg"><label>Menu Item Name</label><input type="text" id="muN" placeholder="e.g. Green Sauce"></div>
+            <div class="fg"><label>Variation</label>
+                <select id="muV"><option value="">Select variation...</option>
+                    <optgroup label="📏 Size">
+                        <option>Mini</option><option>Small</option><option>Regular</option><option>Medium</option><option>Large</option><option>XL</option><option>Jumbo</option>
+                    </optgroup>
+                    <optgroup label="🔢 Portions / Sets">
+                        <option>Single</option><option>Double</option><option>Triple</option>
+                        <option>1pc</option><option>3pc</option><option>5pc</option><option>10pc</option><option>20pc</option><option>50pc</option>
+                        <option>Combo</option><option>Basket</option><option>Family Pack</option><option>Platter</option><option>Flight</option>
+                    </optgroup>
+                    <optgroup label="🍽️ Service Format">
+                        <option>À la carte</option><option>Prix Fixe</option><option>Buffet</option><option>Takeout</option><option>Takeaway</option>
+                    </optgroup>
+                    <optgroup label="📦 Container / Package">
+                        <option>Cup</option><option>Mug</option><option>Paper Cup</option><option>Plate</option><option>Bowl</option>
+                        <option>Box</option><option>Tray</option><option>Bottle</option><option>Can</option><option>Jar</option>
+                        <option>Sleeve</option><option>To-Go Bag</option>
+                    </optgroup>
+                    <optgroup label="➕ Extras / Add-ons">
+                        <option>Extra Shot</option><option>Add-on</option><option>Custom Mix</option><option>Special Request</option>
+                        <option>Extra Large</option><option>Light/Diet</option>
+                    </optgroup>
+                    <optgroup label="🌡️ Temperature">
+                        <option>Hot</option><option>Cold</option><option>Iced</option><option>Frozen</option><option>Blended</option>
+                    </optgroup>
+                    <optgroup label="🥗 Dietary">
+                        <option>Vegan</option><option>Gluten-Free</option><option>Dairy-Free</option><option>Low-Fat</option><option>High-Protein</option><option>Keto</option>
+                    </optgroup>
+                    <optgroup label="☕ Intensity (Drinks)">
+                        <option>Mild</option><option>Medium Strength</option><option>Strong</option><option>Bold</option>
+                    </optgroup>
+                    <optgroup label="⭐ Special">
+                        <option>Limited Time Offer</option><option>Seasonal Special</option><option>Daily Special</option><option>Sample Size</option><option>Try It</option>
+                    </optgroup>
+                </select>
+            </div>
+            <div class="tw"><table><thead><tr><th>Recipe</th><th>Qty</th><th>Cost/Unit</th><th>Total</th><th style="width:40px"></th></tr></thead><tbody id="muTb"></tbody><tfoot><tr id="muTR" class="trow" style="display:none"><td colspan="3">Total Cost</td><td id="muTC">0</td><td></td></tr></tfoot></table></div>
+            <div id="muEm" class="em" style="border:1px dashed var(--b);border-radius:8px;margin-top:12px">Add recipes to build menu item</div>
+            <button class="btn ba bf" id="menuSaveBtn" onclick="saveMU()">✅ Save Menu Item</button>
+        </div>
+    </div>
+    <div class="cd"><div class="ct-t">Menu Items</div><div class="tw"><table class="ah"><thead><tr><th>Item</th><th>Variation</th><th>Recipes</th><th>Cost</th><th style="width:100px">Action</th></tr></thead><tbody id="muLTb"></tbody></table></div><div id="muLEm" class="em">No menu items yet.</div></div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="pg">
+    <div class="sg">
+        <div class="sc"><div class="si">📦</div><div class="sl">Items</div><div class="sv" id="dI">0</div></div>
+        <div class="sc"><div class="si">👨‍🍳</div><div class="sl">Recipes</div><div class="sv" id="dR">0</div></div>
+        <div class="sc"><div class="si">🍕</div><div class="sl">Menu Items</div><div class="sv" id="dM">0</div></div>
+        <div class="sc"><div class="si">💰</div><div class="sl">Total Food Cost</div><div class="sv" id="dFC">0</div></div>
+        <div class="sc"><div class="si">🏷️</div><div class="sl">Total Menu Value</div><div class="sv" id="dMV">0</div></div>
+    </div>
+    <div class="cd" id="chartCard" style="display:none">
+        <div class="ct-t">Profit Margin Chart</div>
+        <div class="cf no-print"><label style="margin:0;font-size:11px">Filter:</label><select id="cFil" onchange="renderChart()"><option value="all">📊 All Menu Items</option></select></div>
+        <div id="chartArea"></div>
+    </div>
+    <div class="cd">
+        <div class="ct-t">Menu Analysis — Cost vs Selling Price</div>
+        <div class="tw"><table class="ah"><thead><tr><th>Item</th><th>Var.</th><th>Cost</th><th class="no-print">Menu Price</th><th class="mpp">Menu Price</th><th>Profit</th><th>Margin</th><th>Recipes</th></tr></thead><tbody id="dTb"></tbody></table></div>
+        <div id="dEm" class="em">Create menu items to see analysis.</div>
+        <div class="no-print" id="dPA" style="display:none;margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn bp" onclick="printR()">🖨️ Print Report</button><button class="btn ba" onclick="pdfR()">📄 Save as PDF</button></div>
+    </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="pg">
+    <div class="g2">
+        <div>
+            <div class="cd"><div class="ct-t">Restaurant Info</div>
+                <div class="fg"><label>Restaurant / Brand Name</label><input type="text" id="brandN" placeholder="e.g. My Restaurant"></div>
+                <button class="btn ba" onclick="saveBrand()">💾 Save Brand Name</button>
+            </div>
+            <div class="cd"><div class="ct-t">Currency</div>
+                <div class="fg"><label>Select Currency</label><select id="curSel" onchange="changeCur()"></select></div>
+            </div>
+        </div>
+        <div>
+            <div class="cd"><div class="ct-t">Security</div>
+                <div class="fg"><label>New Password</label><input type="password" id="newPwd" placeholder="Min 4 characters"></div>
+                <button class="btn bp" onclick="changePwd()">🔑 Update Password</button>
+            </div>
+            <div class="cd"><div class="ct-t">Danger Zone</div>
+                <p style="font-size:12px;color:var(--tm);margin-bottom:12px">Permanently delete all data.</p>
+                <button class="btn bd" onclick="clearAll()">🗑️ Clear All Data</button>
+            </div>
+        </div>
+    </div>
+    <div class="cd">
+        <div class="ct-t">Backup & Restore</div>
+        <p style="font-size:12px;color:var(--tm);margin-bottom:16px">Download a backup file of all your data. Restore from a backup to recover data. Sync will re-apply backup data on top of your current data.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+            <button class="btn ba" onclick="backupData()">💾 Backup Data</button>
+            <button class="btn bp" onclick="document.getElementById('restoreFile').click()">📂 Restore Backup</button>
+            <button class="btn bg" style="background:var(--ap);color:var(--p);padding:10px 20px;font-size:12px;border-radius:var(--r)" onclick="document.getElementById('syncFile').click()">🔄 Sync from Backup</button>
+        </div>
+        <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreData(this)">
+        <input type="file" id="syncFile" accept=".json" style="display:none" onchange="syncData(this)">
+        <div id="backupStatus" style="display:none" class="ib"></div>
+    </div>
+</div>
+
+    </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+const CUR={'₹ INR':'₹','$ USD':'$','€ EUR':'€','£ GBP':'£','¥ JPY':'¥','¥ CNY':'¥','د.إ AED':'د.إ','ر.س SAR':'ر.س','Rs PKR':'Rs','₹ NPR':'₹','৳ BDT':'৳','₽ RUB':'₽','₩ KRW':'₩','₺ TRY':'₺','R ZAR':'R','R$ BRL':'R$','RM MYR':'RM','฿ THB':'฿','₫ VND':'₫','₱ PHP':'₱','Rp IDR':'Rp','CHF':'CHF','kr SEK':'kr','kr NOK':'kr','kr DKK':'kr','zł PLN':'zł','Kč CZK':'Kč','Ft HUF':'Ft','lei RON':'lei','лв BGN':'лв','CA$ CAD':'CA$','AU$ AUD':'AU$','NZ$ NZD':'NZ$','S$ SGD':'S$','HK$ HKD':'HK$','NT$ TWD':'NT$','KD KWD':'KD','BD BHR':'BD','QR QAR':'QR','OMR':'OMR','EGP':'EGP','MAD':'MAD','TND':'TND','KES':'KES','GHS':'GHS','NGN':'NGN','CLP':'CLP','COP':'COP','PEN':'PEN','ARS':'ARS','MXN':'MXN'};
+const PAGE_META={master:{icon:'📦',label:'Master Items'},recipe:{icon:'👨‍🍳',label:'Recipes'},menu:{icon:'🍕',label:'Menu Items'},dashboard:{icon:'📊',label:'Dashboard'},settings:{icon:'⚙️',label:'Settings'}};
+let cur='₹',D={items:[],recipes:[],menuItems:[]},brand='',tRI=[],tMR=[],editMI=-1,editRecipeIdx=-1,editMenuIdx=-1;
+
+// ===== DUAL MODE: Electron (lowdb) or Browser (localStorage) =====
+const EL=!!(window.electronAPI&&window.electronAPI.isElectron);
+
+let _svTimer=null;
+function sv(){
+    // Debounced save — prevents disk thrashing on rapid input
+    clearTimeout(_svTimer);
+    _svTimer=setTimeout(()=>{
+        if(EL)window.electronAPI.saveData({data:D,currency:cur});
+        else{localStorage.setItem('fcp_d',JSON.stringify(D));localStorage.setItem('fcp_c',cur);}
+    },300);
+}
+function svNow(){
+    // Immediate save for critical ops (delete, clear, etc)
+    clearTimeout(_svTimer);
+    if(EL)window.electronAPI.saveData({data:D,currency:cur});
+    else{localStorage.setItem('fcp_d',JSON.stringify(D));localStorage.setItem('fcp_c',cur);}
+}
+async function ld(){
+    if(EL){
+        const r=await window.electronAPI.loadData();
+        D=r.data||{items:[],recipes:[],menuItems:[]};cur=r.currency||'₹';brand=r.brand||'';
+        if(!D.items)D.items=[];if(!D.recipes)D.recipes=[];if(!D.menuItems)D.menuItems=[];
+        D.menuItems.forEach(m=>{if(m.menuPrice===undefined)m.menuPrice=0;if(!m.recipeRefs)m.recipeRefs=[];});
+        const pwd=r.password;
+        if(!pwd){document.getElementById('setupModal').classList.add('active');document.getElementById('loginModal').classList.remove('active');}
+        else{document.getElementById('setupModal').classList.remove('active');document.getElementById('loginModal').classList.add('active');}
+    }else{
+        try{const s=localStorage.getItem('fcp_d');if(s)D=JSON.parse(s);}catch(e){D={items:[],recipes:[],menuItems:[]};}
+        if(!D.items)D.items=[];if(!D.recipes)D.recipes=[];if(!D.menuItems)D.menuItems=[];
+        D.menuItems.forEach(m=>{if(m.menuPrice===undefined)m.menuPrice=0;if(!m.recipeRefs)m.recipeRefs=[];});
+        cur=localStorage.getItem('fcp_c')||'₹';brand=localStorage.getItem('fcp_b')||'';
+        const p=localStorage.getItem('fcp_p');
+        document.getElementById('setupModal').classList[p?'remove':'add']('active');
+        document.getElementById('loginModal').classList[p?'add':'remove']('active');
+    }
+}
+function setupPwd_(){const p=document.getElementById('setupPwd').value;if(!p||p.length<4)return toast('Min 4 characters required','error');
+    if(EL)window.electronAPI.saveData({password:p});else localStorage.setItem('fcp_p',p);
+    document.getElementById('setupModal').classList.remove('active');initApp();}
+function loginPwd_(){const p=document.getElementById('loginPwd').value;
+    if(EL){window.electronAPI.loadData().then(r=>{if(p===r.password){document.getElementById('loginModal').classList.remove('active');initApp();}else toast('Wrong password!','error');});}
+    else{if(p===localStorage.getItem('fcp_p')){document.getElementById('loginModal').classList.remove('active');initApp();}else toast('Wrong password!','error');}}
+function initApp(){initCur();document.getElementById('brandN').value=brand;document.getElementById('tbBrand').textContent=brand;updateSBBrand();refreshAll();}
+function initCur(){const s=document.getElementById('curSel');s.innerHTML='';Object.keys(CUR).forEach(k=>{const o=document.createElement('option');o.value=CUR[k];o.textContent=k;if(CUR[k]===cur)o.selected=true;s.appendChild(o);});}
+
+let curPage='master';
+function go(t,el){
+    curPage=t;
+    document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
+    document.getElementById(t).classList.add('active');
+    document.querySelectorAll('.sb-item').forEach(n=>n.classList.remove('active'));
+    if(el)el.classList.add('active');
+    const m=PAGE_META[t]||{icon:'',label:''};
+    document.getElementById('tbIcon').textContent=m.icon;
+    document.getElementById('tbLabel').textContent=m.label;
+    document.getElementById('tbPrint').style.display=t==='settings'?'none':'flex';
+    if(t==='dashboard')refreshDash();
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sbOverlay').classList.remove('open');
+}
+function printCurrent(){const m=PAGE_META[curPage]||{icon:'',label:''};printPage(curPage,m.icon+' '+m.label);}
+function pdfCurrent(){const m=PAGE_META[curPage]||{icon:'',label:''};pdfPage(curPage,m.icon+' '+m.label);}
+function toggleSB(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sbOverlay').classList.toggle('open');}
+
+function changeCur(){cur=document.getElementById('curSel').value;sv();refreshAll();}
+function changePwd(){const p=document.getElementById('newPwd').value;if(!p||p.length<4)return toast('Min 4 characters required','error');
+    if(EL)window.electronAPI.saveData({password:p});else localStorage.setItem('fcp_p',p);
+    document.getElementById('newPwd').value='';toast('Password updated!','success');}
+function saveBrand(){brand=document.getElementById('brandN').value.trim();
+    if(EL)window.electronAPI.saveData({brand:brand});else localStorage.setItem('fcp_b',brand);
+    document.getElementById('tbBrand').textContent=brand;updateSBBrand();toast('Brand name saved!','success');}
+function updateSBBrand(){const el=document.getElementById('sbBrandName');if(brand){el.textContent=brand;el.style.display='';}else{el.style.display='none';}}
+function clearAll(){if(!confirm('⚠️ Delete ALL data?'))return;
+    if(EL){window.electronAPI.clearData().then(()=>{setTimeout(()=>location.reload(),200);});}
+    else{localStorage.removeItem('fcp_d');localStorage.removeItem('fcp_c');localStorage.removeItem('fcp_p');localStorage.removeItem('fcp_b');setTimeout(()=>location.reload(),100);}}
+function C(v){return cur+parseFloat(v).toFixed(2);}function C4(v){return cur+parseFloat(v).toFixed(4);}
+function esc(s){if(!s)return'';const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+function toast(msg,type='info'){
+    const box=document.getElementById('toastBox');
+    const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;
+    box.appendChild(t);
+    setTimeout(()=>{t.classList.add('hide');setTimeout(()=>t.remove(),300);},3000);
+}
+
+// UNIT DESCRIPTIONS
+const UNIT_DESC={
+    kg:'Standard metric weight. Use for bulk items like meat, flour, rice.',
+    g:'Small metric weight. Use for spices, garnishes, precise ingredients.',
+    t:'Metric tonne = 1000kg. Use for industrial bulk orders only.',
+    lb:'Imperial pound ≈ 454g. Common in North America for meat & produce.',
+    oz:'Imperial ounce ≈ 28g. Use for expensive proteins, spices, precise items.',
+    ltr:'Standard metric liquid volume. Use for oil, milk, sauces, water.',
+    ml:'Small metric liquid. Use for extracts, food coloring, small liquids.',
+    cl:'Centilitre = 10ml. Common in European recipes & wine measures.',
+    dl:'Decilitre = 100ml. Used for sauces in European kitchens.',
+    gal:'US Gallon ≈ 3.78L. Use for large liquid volumes — milk, oil, water.',
+    qt:'Quart ≈ 946ml. Common for sauces & broths in commercial kitchens.',
+    pt:'Pint ≈ 473ml. Use for cream, stock, smaller liquid volumes.',
+    'fl oz':'Fluid ounce ≈ 30ml. Measures liquid volume (not weight).',
+    cup:'Cup ≈ 237ml. Standard recipe measurement for both dry & wet.',
+    tbsp:'Tablespoon = 15ml. For oils, sauces, small liquid additions.',
+    tsp:'Teaspoon = 5ml. For spices, baking powder, small dry/wet items.',
+    dash:'A quick splash of liquid — roughly 1/8 teaspoon. For hot sauce, bitters.',
+    pinch:'A tiny amount of dry ingredient between fingers. For salt, spices.',
+    drop:'A single drop of liquid. For food coloring, concentrated extracts.',
+    case:'A full case or box of items. E.g., 20kg case of onions, 12-pack milk.',
+    pack:'A package or subset. E.g., pack of cheese slices, pack of napkins.',
+    dozen:'12 pieces. Common for eggs, bread rolls, pastries, bagels.',
+    bag:'A bag of items. E.g., 10kg bag of flour, 5kg sugar, frozen veggies.',
+    tote:'Large liquid container. Use for bulk cooking oil, industrial liquids.',
+    box:'A small carton or box. E.g., box of tea bags, box of straws.',
+    piece:'Single individual item. E.g., 1 piece of chicken, 1 lemon.',
+    each:'Individual item — same as piece. Use for items counted individually.',
+    slice:'A single slice. E.g., bread slice, cheese slice, deli meat slice.',
+    bunch:'A bunch/bundle. E.g., bunch of parsley, cilantro, spring onions.',
+    head:'A full head. E.g., head of lettuce, garlic, cabbage.',
+    portion:'Pre-measured serving. E.g., 200g portion of salmon, dessert portion.',
+    set:'Pre-portioned kit or set. E.g., garnish set, plating kit.',
+    shot:'Espresso shot ≈ 30ml. Standard for coffee-based beverages.',
+    pump:'One pump of syrup bottle. E.g., 2 pumps of vanilla, caramel.',
+    sachet:'Individual packet. E.g., sugar sachet, tea sachet, sauce packet.'
+};
+function showUnitDesc(){const v=document.getElementById('mU').value;document.getElementById('unitDesc').textContent=UNIT_DESC[v]||'';}
+const ALL_UNITS=['kg','g','t','lb','oz','ltr','ml','cl','dl','gal','qt','pt','fl oz','cup','tbsp','tsp','dash','pinch','drop','case','pack','dozen','bag','tote','box','piece','each','slice','bunch','head','portion','set','shot','pump','sachet'];
+function unitOpts(sel){return ALL_UNITS.map(u=>`<option value="${u}"${u===sel?' selected':''}>${u}</option>`).join('');}
+
+// MASTER
+function addMI(){
+    const n=document.getElementById('mN').value.trim(),p=parseFloat(document.getElementById('mP').value),u=document.getElementById('mU').value,q=parseFloat(document.getElementById('mQ').value);
+    if(!n)return toast('Enter name','error');if(isNaN(p)||p<=0)return toast('Enter valid price','error');if(isNaN(q)||q<=0)return toast('Enter valid qty','error');
+    D.items.push({id:Date.now(),name:n,price:p,unit:u,qty:q});sv();
+    document.getElementById('mN').value='';document.getElementById('mP').value='';document.getElementById('mQ').value='';
+    refreshMaster();updateRISel();
+}
+function refreshMaster(){
+    const tb=document.getElementById('mTb'),em=document.getElementById('mEm');tb.innerHTML='';
+    if(!D.items.length){em.style.display='';editMI=-1;return;}em.style.display='none';
+    D.items.forEach((it,i)=>{const c=it.price/it.qty;
+        if(editMI===i){
+            tb.innerHTML+=`<tr class="erow"><td><strong>${esc(it.name)}</strong></td>
+                <td><select class="ei" id="eu${i}" style="width:75px;text-align:left">${unitOpts(it.unit)}</select></td>
+                <td><input type="number" class="ei" id="ep${i}" value="${it.price}" min="0" step="0.01" style="width:100px" onchange="pvEdit(${i})" oninput="pvEdit(${i})"></td>
+                <td><input type="number" class="ei" id="eq${i}" value="${it.qty}" min="0.01" step="0.01" style="width:100px" onchange="pvEdit(${i})" oninput="pvEdit(${i})"></td>
+                <td id="epc${i}">${C4(c)}/${it.unit}</td>
+                <td><button class="btn ba bs" onclick="svEdit(${i})">💾</button> <button class="btn bg bs" onclick="cxEdit()">✗</button></td></tr>`;
+        }else{
+            tb.innerHTML+=`<tr><td><strong>${esc(it.name)}</strong></td><td>${it.unit}</td><td>${C(it.price)}</td><td>${it.qty}</td><td>${C4(c)}/${it.unit}</td><td><button class="btn bg bs" onclick="stEdit(${i})">✏️</button> <button class="btn bd bs" onclick="delMI(${i})">✕</button></td></tr>`;
+        }
+    });
+}
+function stEdit(i){editMI=i;refreshMaster();setTimeout(()=>{const e=document.getElementById('ep'+i);if(e){e.focus();e.select();}},50);}
+function cxEdit(){editMI=-1;refreshMaster();}
+function pvEdit(i){
+    const v=parseFloat(document.getElementById('ep'+i).value)||0;
+    const q=parseFloat(document.getElementById('eq'+i).value)||1;
+    const u=document.getElementById('eu'+i).value;
+    document.getElementById('epc'+i).textContent=C4(v/q)+'/'+u;
+}
+function svEdit(i){
+    const p=parseFloat(document.getElementById('ep'+i).value);
+    const q=parseFloat(document.getElementById('eq'+i).value);
+    const u=document.getElementById('eu'+i).value;
+    if(isNaN(p)||p<=0)return toast('Enter valid price','error');
+    if(isNaN(q)||q<=0)return toast('Enter valid qty','error');
+    D.items[i].price=p;D.items[i].qty=q;D.items[i].unit=u;
+    cascade(D.items[i].id);svNow();editMI=-1;refreshAll();
+}
+function delMI(i){if(!confirm('Delete "'+D.items[i].name+'"?'))return;D.items.splice(i,1);svNow();refreshMaster();updateRISel();}
+
+function cascade(iid){
+    const mi=D.items.find(x=>x.id===iid);if(!mi)return;const nc=mi.price/mi.qty;const aff=new Set();
+    D.recipes.forEach(r=>{let ch=false;r.items.forEach(ri=>{if(ri.id===iid){ri.cpr=nc;ri.total=ri.qty*nc;ri.name=mi.name;ri.unit=mi.unit;ch=true;}});
+        if(ch){r.totalQty=r.items.reduce((s,x)=>s+x.qty,0);r.totalCost=r.items.reduce((s,x)=>s+x.total,0);r.unit=r.items[0].unit;r.costPerUnit=r.totalCost/r.totalQty;r.batchUnit=C4(r.costPerUnit)+' per '+r.unit;aff.add(r.id);}
+    });
+    D.menuItems.forEach(m=>{if(!m.recipeRefs||!m.recipeRefs.length)return;
+        let need=false;m.recipeRefs.forEach(ref=>{if(aff.has(ref.recipeId))need=true;});
+        if(need){let tc=0,ns=[];m.recipeRefs.forEach(ref=>{const rr=D.recipes.find(x=>x.id===ref.recipeId);if(rr){ref.costPerUnit=rr.costPerUnit;ref.cost=ref.qty*rr.costPerUnit;tc+=ref.cost;ns.push(rr.name);}else{tc+=ref.cost;}});m.totalCost=tc;m.recipes=ns.join(', ');}
+    });
+}
+
+// RECIPE
+function updateRISel(){const s=document.getElementById('riSel');s.innerHTML='<option value="">Choose item...</option>';D.items.forEach(it=>{s.innerHTML+=`<option value="${it.id}">${esc(it.name)} (${it.unit})</option>`;});document.getElementById('riUL').textContent='';}
+function riUnit(){const id=+document.getElementById('riSel').value;const it=D.items.find(x=>x.id===id);document.getElementById('riUL').textContent=it?`(${it.unit})`:'';}
+function addRI(){
+    const id=+document.getElementById('riSel').value,q=parseFloat(document.getElementById('riQ').value);
+    if(!id)return toast('Select an item first','error');if(isNaN(q)||q<=0)return toast('Enter valid qty','error');
+    const it=D.items.find(x=>x.id===id);if(!it)return;
+    tRI.push({id:it.id,name:it.name,qty:q,unit:it.unit,cpr:it.price/it.qty,total:q*(it.price/it.qty)});
+    refreshRT();document.getElementById('riQ').value='';document.getElementById('riSel').value='';document.getElementById('riUL').textContent='';
+}
+function remRI(i){tRI.splice(i,1);refreshRT();}
+function refreshRT(){
+    const tb=document.getElementById('rTb'),tr=document.getElementById('rTR'),em=document.getElementById('rEm'),bb=document.getElementById('rBB');tb.innerHTML='';
+    if(!tRI.length){tr.style.display='none';bb.style.display='none';em.style.display='';return;}
+    em.style.display='none';let tq=0,tc=0;
+    tRI.forEach((it,i)=>{tq+=it.qty;tc+=it.total;tb.innerHTML+=`<tr><td>${esc(it.name)}</td><td>${it.qty} ${it.unit}</td><td>${C4(it.cpr)}/${it.unit}</td><td>${C(it.total)}</td><td><button class="btn bd" onclick="remRI(${i})" style="padding:3px 8px">✕</button></td></tr>`;});
+    const u=tRI[0].unit;document.getElementById('rTQ').textContent=tq.toFixed(2);document.getElementById('rTU').textContent=u;document.getElementById('rTC').textContent=C(tc);
+    document.getElementById('rBD').textContent=C4(tc/tq)+' per '+u;tr.style.display='';bb.style.display='';
+}
+function saveR(){
+    const n=document.getElementById('rN').value.trim();if(!n)return toast('Enter name','error');if(!tRI.length)return toast('Add at least one ingredient','error');
+    const tq=tRI.reduce((s,x)=>s+x.qty,0),tc=tRI.reduce((s,x)=>s+x.total,0),u=tRI[0].unit,cpu=tc/tq;
+    if(editRecipeIdx>=0){
+        const r=D.recipes[editRecipeIdx];r.name=n;r.items=[...tRI];r.totalQty=tq;r.totalCost=tc;r.unit=u;r.costPerUnit=cpu;r.batchUnit=C4(cpu)+' per '+u;
+        D.menuItems.forEach(m=>{if(!m.recipeRefs)return;let need=false;
+            m.recipeRefs.forEach(ref=>{if(ref.recipeId===r.id){ref.costPerUnit=cpu;ref.cost=ref.qty*cpu;need=true;}});
+            if(need){m.totalCost=m.recipeRefs.reduce((s,x)=>s+x.cost,0);m.recipes=m.recipeRefs.map(x=>{const rr=D.recipes.find(z=>z.id===x.recipeId);return rr?rr.name:'?';}).join(', ');}
+        });
+        editRecipeIdx=-1;document.getElementById('recipeEditBanner').style.display='none';
+        document.getElementById('recipeSaveBtn').textContent='✅ Save Recipe';
+    }else{D.recipes.push({id:Date.now(),name:n,batchUnit:C4(cpu)+' per '+u,items:[...tRI],totalQty:tq,totalCost:tc,unit:u,costPerUnit:cpu});}
+    sv();document.getElementById('rN').value='';tRI=[];refreshRT();refreshSR();updateMRSel();refreshMUL();toast('"'+n+'" saved!','success');
+}
+function editRecipe(i){
+    const r=D.recipes[i];editRecipeIdx=i;tRI=r.items.map(x=>({...x}));
+    document.getElementById('rN').value=r.name;document.getElementById('recipeEditBanner').style.display='';
+    document.getElementById('recipeEditName').textContent=r.name;document.getElementById('recipeSaveBtn').textContent='💾 Update Recipe';
+    refreshRT();document.getElementById('recipe').scrollIntoView({behavior:'smooth'});
+}
+function cancelRecipeEdit(){editRecipeIdx=-1;tRI=[];document.getElementById('rN').value='';document.getElementById('recipeEditBanner').style.display='none';document.getElementById('recipeSaveBtn').textContent='✅ Save Recipe';refreshRT();}
+function refreshSR(){
+    const tb=document.getElementById('srTb'),em=document.getElementById('srEm');tb.innerHTML='';
+    if(!D.recipes.length){em.style.display='';return;}em.style.display='none';
+    D.recipes.forEach((r,i)=>{tb.innerHTML+=`<tr><td><strong>${esc(r.name)}</strong></td><td>${r.items.length}</td><td>${C(r.totalCost)}</td><td>${r.batchUnit}</td><td><button class="btn bg bs" onclick="editRecipe(${i})">✏️</button> <button class="btn bd bs" onclick="delR(${i})">✕</button></td></tr>`;});
+}
+function delR(i){if(!confirm('Delete "'+D.recipes[i].name+'"?'))return;D.recipes.splice(i,1);svNow();refreshSR();updateMRSel();}
+
+// MENU
+function updateMRSel(){const s=document.getElementById('mrSel');s.innerHTML='<option value="">Choose recipe...</option>';D.recipes.forEach(r=>{s.innerHTML+=`<option value="${r.id}">${esc(r.name)} (${r.unit})</option>`;});document.getElementById('mrUL').textContent='';}
+function mrUnit(){const id=+document.getElementById('mrSel').value;const r=D.recipes.find(x=>x.id===id);document.getElementById('mrUL').textContent=r?`(${r.unit})`:'';}
+function addMR(){
+    const rid=+document.getElementById('mrSel').value,q=parseFloat(document.getElementById('mrQ').value);
+    if(!rid)return toast('Select a recipe first','error');if(isNaN(q)||q<=0)return toast('Enter valid qty','error');
+    const r=D.recipes.find(x=>x.id===rid);if(!r)return;
+    tMR.push({recipeId:r.id,name:r.name,qty:q,unit:r.unit,costPerUnit:r.costPerUnit,cost:q*r.costPerUnit});
+    refreshMP();document.getElementById('mrQ').value='';document.getElementById('mrSel').value='';document.getElementById('mrUL').textContent='';
+}
+function remMR(i){tMR.splice(i,1);refreshMP();}
+function refreshMP(){
+    const tb=document.getElementById('muTb'),tr=document.getElementById('muTR'),em=document.getElementById('muEm');tb.innerHTML='';
+    if(!tMR.length){tr.style.display='none';em.style.display='';return;}em.style.display='none';let tc=0;
+    tMR.forEach((it,i)=>{tc+=it.cost;tb.innerHTML+=`<tr><td>${esc(it.name)}</td><td>${it.qty} ${it.unit}</td><td>${C4(it.costPerUnit)}/${it.unit}</td><td>${C(it.cost)}</td><td><button class="btn bd" onclick="remMR(${i})" style="padding:3px 8px">✕</button></td></tr>`;});
+    document.getElementById('muTC').textContent=C(tc);tr.style.display='';
+}
+function saveMU(){
+    const n=document.getElementById('muN').value.trim(),v=document.getElementById('muV').value;
+    if(!n)return toast('Enter name','error');if(!v)return toast('Select a variation','error');if(!tMR.length)return toast('Add at least one recipe','error');
+    const tc=tMR.reduce((s,x)=>s+x.cost,0),recs=tMR.map(x=>x.name).join(', ');
+    const refs=tMR.map(x=>({recipeId:x.recipeId,qty:x.qty,costPerUnit:x.costPerUnit,cost:x.cost}));
+    if(editMenuIdx>=0){
+        const m=D.menuItems[editMenuIdx];m.name=n;m.variation=v;m.recipes=recs;m.totalCost=tc;m.recipeRefs=refs;
+        editMenuIdx=-1;document.getElementById('menuEditBanner').style.display='none';document.getElementById('menuSaveBtn').textContent='✅ Save Menu Item';
+    }else{D.menuItems.push({id:Date.now(),name:n,variation:v,recipes:recs,totalCost:tc,menuPrice:0,recipeRefs:refs});}
+    sv();document.getElementById('muN').value='';document.getElementById('muV').value='';tMR=[];refreshMP();refreshMUL();toast('"'+n+'" saved!','success');
+}
+function editMenu(i){
+    const m=D.menuItems[i];editMenuIdx=i;
+    tMR=m.recipeRefs.map(ref=>{const rr=D.recipes.find(x=>x.id===ref.recipeId);return{recipeId:ref.recipeId,name:rr?rr.name:'?',qty:ref.qty,unit:rr?rr.unit:'',costPerUnit:ref.costPerUnit,cost:ref.cost};});
+    document.getElementById('muN').value=m.name;document.getElementById('muV').value=m.variation;
+    document.getElementById('menuEditBanner').style.display='';document.getElementById('menuEditName').textContent=m.name;
+    document.getElementById('menuSaveBtn').textContent='💾 Update Menu Item';refreshMP();document.getElementById('menu').scrollIntoView({behavior:'smooth'});
+}
+function cancelMenuEdit(){editMenuIdx=-1;tMR=[];document.getElementById('muN').value='';document.getElementById('muV').value='';document.getElementById('menuEditBanner').style.display='none';document.getElementById('menuSaveBtn').textContent='✅ Save Menu Item';refreshMP();}
+function refreshMUL(){
+    const tb=document.getElementById('muLTb'),em=document.getElementById('muLEm');tb.innerHTML='';
+    if(!D.menuItems.length){em.style.display='';return;}em.style.display='none';
+    D.menuItems.forEach((m,i)=>{tb.innerHTML+=`<tr><td><strong>${esc(m.name)}</strong></td><td>${m.variation}</td><td>${esc(m.recipes)}</td><td>${C(m.totalCost)}</td><td><button class="btn bg bs" onclick="editMenu(${i})">✏️</button> <button class="btn bd bs" onclick="delMU(${i})">✕</button></td></tr>`;});
+}
+function delMU(i){if(!confirm('Delete "'+D.menuItems[i].name+'"?'))return;D.menuItems.splice(i,1);svNow();refreshMUL();}
+
+// DASHBOARD
+function refreshDash(){
+    document.getElementById('dI').textContent=D.items.length;document.getElementById('dR').textContent=D.recipes.length;document.getElementById('dM').textContent=D.menuItems.length;
+    document.getElementById('dFC').textContent=C(D.menuItems.reduce((s,m)=>s+m.totalCost,0));
+    const tmv=D.menuItems.reduce((s,m)=>s+(m.menuPrice||0),0);document.getElementById('dMV').textContent=tmv>0?C(tmv):'—';
+    const tb=document.getElementById('dTb'),em=document.getElementById('dEm'),cc=document.getElementById('chartCard'),pa=document.getElementById('dPA');tb.innerHTML='';
+    if(!D.menuItems.length){em.style.display='';cc.style.display='none';pa.style.display='none';return;}
+    em.style.display='none';cc.style.display='';pa.style.display='flex';
+    const cf=document.getElementById('cFil');const pv=cf.value;
+    cf.innerHTML='<option value="all">📊 All Menu Items</option>';
+    D.menuItems.forEach((m,i)=>{cf.innerHTML+=`<option value="${i}">${esc(m.name)} (${m.variation})</option>`;});
+    cf.value=pv;if(!cf.value)cf.value='all';
+    D.menuItems.forEach((m,i)=>{
+        const cost=m.totalCost,mp=m.menuPrice||0,profit=mp>0?mp-cost:0,margin=mp>0?((profit/mp)*100):0;
+        const cls=profit>0?'pp':(profit<0?'pn':'pz');
+        tb.innerHTML+=`<tr><td><strong>${esc(m.name)}</strong></td><td>${m.variation}</td><td>${C(cost)}</td><td class="no-print"><input type="number" class="mpi" value="${mp||''}" placeholder="0" min="0" step="1" oninput="upMP(${i},this.value)"></td><td class="mpp">${mp>0?C(mp):'—'}</td><td class="${cls}">${mp>0?C(profit):'—'}</td><td class="${cls}">${mp>0?margin.toFixed(1)+'%':'—'}</td><td style="font-size:11px">${esc(m.recipes)}</td></tr>`;
+    });
+    renderChart();
+}
+function upMP(i,v){
+    const p=parseFloat(v)||0;D.menuItems[i].menuPrice=p;sv();
+    const row=document.getElementById('dTb').rows[i];
+    if(row){const cost=D.menuItems[i].totalCost,profit=p>0?p-cost:0,margin=p>0?((profit/p)*100):0;const cls=profit>0?'pp':(profit<0?'pn':'pz');
+        row.cells[4].className=cls;row.cells[4].textContent=p>0?C(profit):'—';row.cells[5].className=cls;row.cells[5].textContent=p>0?margin.toFixed(1)+'%':'—';}
+    document.getElementById('dMV').textContent=C(D.menuItems.reduce((s,m)=>s+(m.menuPrice||0),0));renderChart();
+}
+
+// DONUT
+const COLORS=['#52b788','#40916c','#2d6a4f','#1b4332','#95d5b2','#b7e4c7','#74c69d','#d8f3dc','#a68520','#c9a227','#e63946','#457b9d','#264653','#e9c46a','#f4a261','#2a9d8f'];
+function renderChart(){
+    const area=document.getElementById('chartArea');const fv=document.getElementById('cFil').value;
+    let items;if(fv==='all')items=D.menuItems.filter(m=>m.menuPrice>0);
+    else{const idx=parseInt(fv);if(!isNaN(idx)&&D.menuItems[idx]&&D.menuItems[idx].menuPrice>0)items=[D.menuItems[idx]];else items=[];}
+    if(!items.length){area.innerHTML='<div class="em">Set menu prices to see chart.</div>';return;}
+    const slices=items.map((m,i)=>({name:esc(m.name)+' ('+m.variation+')',margin:parseFloat((((m.menuPrice-m.totalCost)/m.menuPrice)*100).toFixed(1)),color:COLORS[i%COLORS.length]}));
+    const total=slices.reduce((s,x)=>s+Math.abs(x.margin),0)||1;
+    let cum=0;const R=100,r=60,cx=120,cy=120;let paths='',leg='';
+    slices.forEach((sl,i)=>{
+        const pct=Math.abs(sl.margin)/total;const a1=cum*2*Math.PI;cum+=pct;const a2=cum*2*Math.PI;const la=pct>0.5?1:0;
+        if(slices.length===1){paths+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${sl.color}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--w)"/>`;
+        }else{const x1o=cx+R*Math.sin(a1),y1o=cy-R*Math.cos(a1),x2o=cx+R*Math.sin(a2),y2o=cy-R*Math.cos(a2),x1i=cx+r*Math.sin(a2),y1i=cy-r*Math.cos(a2),x2i=cx+r*Math.sin(a1),y2i=cy-r*Math.cos(a1);
+            paths+=`<path d="M${x1o},${y1o} A${R},${R} 0 ${la} 1 ${x2o},${y2o} L${x1i},${y1i} A${r},${r} 0 ${la} 0 ${x2i},${y2i}Z" fill="${sl.color}"/>`;
+        }
+        leg+=`<div class="legend-item"><div class="legend-dot" style="background:${sl.color}"></div><span>${sl.name}: <strong class="${sl.margin>=0?'pp':'pn'}">${sl.margin}%</strong></span></div>`;
+    });
+    const avg=(slices.reduce((s,x)=>s+x.margin,0)/slices.length).toFixed(1);
+    const ct=`<text x="${cx}" y="${cy-6}" text-anchor="middle" font-family="Playfair Display,serif" font-size="20" font-weight="800" fill="var(--pd)">${avg}%</text><text x="${cx}" y="${cy+12}" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="9" fill="var(--tm)" font-weight="600">AVG MARGIN</text>`;
+    area.innerHTML=`<div class="donut-wrap"><svg class="donut-svg" viewBox="0 0 240 240">${paths}${ct}</svg><div class="donut-legend">${leg}</div></div>`;
+}
+
+// PRINT — works on any page
+function printPage(pageId,sectionName){
+    document.getElementById('prBrand').textContent=brand||'Food Costing Report';
+    document.getElementById('prSection').textContent=sectionName;
+    document.getElementById('prDate').textContent='Generated: '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+    // Mark the target page for printing
+    document.querySelectorAll('.pg').forEach(p=>p.classList.remove('print-active'));
+    document.getElementById(pageId).classList.add('print-active');
+    // Show print columns for dashboard
+    if(pageId==='dashboard')document.querySelectorAll('.mpp').forEach(e=>e.style.display='');
+    window.print();
+    setTimeout(()=>{
+        document.querySelectorAll('.pg').forEach(p=>p.classList.remove('print-active'));
+        if(pageId==='dashboard')document.querySelectorAll('.mpp').forEach(e=>e.style.display='none');
+    },500);
+}
+function pdfPage(pageId,sectionName){toast('In Print dialog, select Save as PDF','info');printPage(pageId,sectionName);}
+// Legacy dashboard buttons
+function printR(){printPage('dashboard','📊 Dashboard & Menu Analysis');}
+function pdfR(){pdfPage('dashboard','📊 Dashboard & Menu Analysis');}
+
+// BACKUP / RESTORE / SYNC — dual mode
+async function backupData(){
+    if(EL){const r=await window.electronAPI.backupData();if(r.success)showBackupStatus('✅ Backup saved: '+r.path);}
+    else{const backup={version:'FoodCostingPro_v3',date:new Date().toISOString(),brand:brand,currency:cur,data:D};
+        const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');
+        const fname=(brand||'FoodCostingPro').replace(/[^a-zA-Z0-9]/g,'_')+'_backup_'+new Date().toISOString().slice(0,10)+'.json';
+        a.href=url;a.download=fname;a.click();URL.revokeObjectURL(url);showBackupStatus('✅ Backup downloaded: '+fname);}
+}
+async function restoreData(input){
+    let backup;
+    if(EL){const r=await window.electronAPI.restoreData();if(!r.success){if(r.error)toast(r.error,'error');return;}
+        if(!confirm('⚠️ Restore will REPLACE all data. Sure?'))return;backup=r.backup;
+    }else{const file=input.files[0];if(!file)return;
+        if(!confirm('⚠️ Restore will REPLACE all data. Sure?'))return(input.value='');
+        const text=await file.text();try{backup=JSON.parse(text);}catch(e){toast('Invalid file','error');input.value='';return;}input.value='';}
+    if(!backup.data||!backup.data.items)return toast('Invalid backup file','error');
+    D=backup.data;D.menuItems.forEach(m=>{if(m.menuPrice===undefined)m.menuPrice=0;if(!m.recipeRefs)m.recipeRefs=[];});
+    if(backup.currency)cur=backup.currency;
+    if(backup.brand){brand=backup.brand;document.getElementById('brandN').value=brand;document.getElementById('tbBrand').textContent=brand;updateSBBrand();}
+    sv();if(EL)window.electronAPI.saveData({brand:brand,currency:cur});
+    else{localStorage.setItem('fcp_c',cur);localStorage.setItem('fcp_b',brand);}
+    initCur();refreshAll();showBackupStatus('✅ Restored! Items:'+D.items.length+' Recipes:'+D.recipes.length+' Menu:'+D.menuItems.length);
+}
+async function syncData(input){
+    let backup;
+    if(EL){const r=await window.electronAPI.restoreData();if(!r.success)return;
+        if(!confirm('🔄 Sync will MERGE. Duplicates skipped. Continue?'))return;backup=r.backup;
+    }else{const file=input.files[0];if(!file)return;
+        if(!confirm('🔄 Sync will MERGE. Duplicates skipped. Continue?'))return(input.value='');
+        const text=await file.text();try{backup=JSON.parse(text);}catch(e){toast('Invalid file','error');input.value='';return;}input.value='';}
+    if(!backup.data||!backup.data.items)return toast('Invalid backup file','error');
+    let added={items:0,recipes:0,menuItems:0};
+    (backup.data.items||[]).forEach(bi=>{if(!D.items.find(x=>x.name.toLowerCase()===bi.name.toLowerCase())){bi.id=Date.now()+Math.random()*1000|0;D.items.push(bi);added.items++;}});
+    (backup.data.recipes||[]).forEach(br=>{if(!D.recipes.find(x=>x.name.toLowerCase()===br.name.toLowerCase())){br.id=Date.now()+Math.random()*1000|0;D.recipes.push(br);added.recipes++;}});
+    (backup.data.menuItems||[]).forEach(bm=>{if(bm.menuPrice===undefined)bm.menuPrice=0;if(!bm.recipeRefs)bm.recipeRefs=[];
+        if(!D.menuItems.find(x=>x.name.toLowerCase()===bm.name.toLowerCase()&&x.variation===bm.variation)){bm.id=Date.now()+Math.random()*1000|0;D.menuItems.push(bm);added.menuItems++;}});
+    sv();refreshAll();showBackupStatus('🔄 Synced! Added — Items:'+added.items+' Recipes:'+added.recipes+' Menu:'+added.menuItems);
+}
+function showBackupStatus(msg){const el=document.getElementById('backupStatus');el.textContent=msg;el.style.display='';setTimeout(()=>{el.style.display='none';},5000);}
+
+function refreshAll(){refreshMaster();updateRISel();updateMRSel();refreshSR();refreshRT();refreshMP();refreshMUL();refreshDash();}
+
+// BOOT — async safe
+(async function boot(){
+    await ld();
+    // Focus password field after modal is visible
+    setTimeout(()=>{
+        const sp=document.getElementById('setupPwd');
+        const lp=document.getElementById('loginPwd');
+        if(sp&&document.getElementById('setupModal').classList.contains('active'))sp.focus();
+        else if(lp&&document.getElementById('loginModal').classList.contains('active'))lp.focus();
+    },100);
+})();
+</script>
+</body>
+</html>
